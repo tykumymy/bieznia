@@ -283,7 +283,10 @@
                 <div class="mt-3 space-y-2.5">
                     <div class="flex gap-2">
                         <button id="btScanAllBtn" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[11px] transition">
-                            Skanuj wszystkie usługi BT
+                            Skanuj usługi BT
+                        </button>
+                        <button id="btCopyLogBtn" class="py-2 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 font-semibold text-[11px] transition">
+                            Kopiuj log
                         </button>
                         <button id="btClearLogBtn" class="py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-400 font-semibold text-[11px] transition">
                             Wyczyść
@@ -297,21 +300,42 @@
         <!-- ==================== TAB 2: PLAN (WORKOUT BUILDER) ==================== -->
         <section id="tabPlan" class="hidden space-y-4">
 
-            <!-- Mode Selector: Program vs Manual -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
-                <button id="modeProgramBtn" class="py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-lime-400 transition">Program (Interwały)</button>
-                <button id="modeManualBtn" class="py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition">Tryb ręczny</button>
+            <!-- Mode Selector: Program vs Custom Blocks vs Manual -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-1.5 grid grid-cols-3 gap-1">
+                <button id="modeProgramBtn" class="py-2 rounded-xl text-xs font-bold bg-slate-800 text-lime-400 transition">Interwały</button>
+                <button id="modeCustomBtn" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">Własny (Bloki)</button>
+                <button id="modeManualBtn" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">Ręczny</button>
             </div>
 
             <!-- Summary Banner -->
-            <div class="bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-700/80 rounded-2xl p-4 flex items-center justify-between">
-                <div>
-                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Szacowany czas</div>
-                    <div id="planTotalTime" class="font-mono text-2xl font-bold text-white">00:00</div>
+            <div class="bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Szacowany czas</div>
+                        <div id="planTotalTime" class="font-mono text-2xl font-bold text-white">00:00</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Szacowany dystans</div>
+                        <div id="planTotalDist" class="font-mono text-2xl font-bold text-lime-400">0.00 km</div>
+                    </div>
                 </div>
-                <div class="text-right">
-                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Szacowany dystans</div>
-                    <div id="planTotalDist" class="font-mono text-2xl font-bold text-lime-400">0.00 km</div>
+                <!-- Mini Intensity Bar Chart Preview -->
+                <div id="planPreviewChart" class="w-full h-14 bg-slate-950/80 border border-slate-800 rounded-xl p-1.5 flex items-end gap-0.5 overflow-hidden">
+                    <!-- Bars rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Custom Blocks Builder -->
+            <div id="customBlocksContainer" class="hidden space-y-3">
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-bold text-sm text-white">Bloki treningu</h2>
+                        <button id="addBlockBtn" class="px-3 py-1.5 rounded-xl bg-lime-400/20 hover:bg-lime-400/30 border border-lime-400/40 text-lime-400 text-xs font-bold transition">+ Dodaj blok</button>
+                    </div>
+                    <div id="customBlocksList" class="space-y-2.5">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <p class="text-[11px] text-slate-400">Możesz tworzyć np. piramidy, serie Over-Under (2 bloki + przerwa + 2 bloki) czy narastające tempo.</p>
                 </div>
             </div>
 
@@ -456,11 +480,32 @@
                 Zapisz i przejdź do treningu
             </button>
         </section>
+
+        <!-- ==================== TAB 3: ZAPISANE TRENINGI ==================== -->
+        <section id="tabSaved" class="hidden space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-bold text-base text-white flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-blue-400"></span> Zapisane treningi
+                    </h2>
+                    <span id="savedCountBadge" class="text-xs font-mono text-slate-400">0</span>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="workoutNameInput" placeholder="Nazwa obecnego planu (np. Over-Under)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400">
+                    <button id="saveWorkoutAsBtn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold text-xs transition shrink-0">
+                        Zapisz obecny
+                    </button>
+                </div>
+                <div id="savedWorkoutsList" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Bottom Tab Navigation -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/90 px-4 py-2">
-        <div class="max-w-lg landscape:max-w-5xl md:max-w-5xl mx-auto grid grid-cols-2 gap-2">
+        <div class="max-w-lg landscape:max-w-5xl md:max-w-5xl mx-auto grid grid-cols-3 gap-2">
             <button id="navDashboardBtn" class="flex flex-col items-center justify-center py-2 rounded-xl text-lime-400 bg-slate-900 transition">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
@@ -472,6 +517,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                 </svg>
                 <span class="text-xs font-bold">Plan</span>
+            </button>
+            <button id="navSavedBtn" class="flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                </svg>
+                <span class="text-xs font-bold">Zapisane</span>
             </button>
         </div>
     </nav>
@@ -506,6 +557,7 @@
         const FITSHOW_SERVICE_UUID = 0xFFF0;
 
         const STORAGE_KEY = 'zipro_newlite_plan_v1';
+        const SAVED_WORKOUTS_KEY = 'zipro_newlite_saved_workouts_v1';
 
         const state = {
             // Connection
@@ -539,7 +591,7 @@
 
             // Plan
             plan: {
-                mode: 'program', // 'program' | 'manual'
+                mode: 'program', // 'program' | 'custom' | 'manual'
                 manualDurationMin: 20,
                 manualStartSpeed: 4.0,
                 warmupEnabled: true,
@@ -557,8 +609,20 @@
                 cooldownMin: 3,
                 cooldownSec: 0,
                 cooldownSpeed: 3.0,
-                maxSpeed: 12.0
-            }
+                maxSpeed: 12.0,
+                customBlocks: [
+                    { name: 'Rozgrzewka', min: 3, sec: 0, speed: 4.0, color: 'emerald' },
+                    { name: 'Over (Szybko)', min: 2, sec: 0, speed: 9.0, color: 'orange' },
+                    { name: 'Under (Wolniej)', min: 1, sec: 0, speed: 7.5, color: 'amber' },
+                    { name: 'Over (Szybko)', min: 2, sec: 0, speed: 9.0, color: 'orange' },
+                    { name: 'Under (Wolniej)', min: 1, sec: 0, speed: 7.5, color: 'amber' },
+                    { name: 'Przerwa', min: 3, sec: 0, speed: 4.5, color: 'slate' },
+                    { name: 'Over (Szybko)', min: 2, sec: 0, speed: 9.0, color: 'orange' },
+                    { name: 'Under (Wolniej)', min: 1, sec: 0, speed: 7.5, color: 'amber' },
+                    { name: 'Ostudzenie', min: 3, sec: 0, speed: 3.5, color: 'blue' }
+                ]
+            },
+            savedWorkouts: []
         };
 
         /* =====================================================================
@@ -583,15 +647,16 @@
             btDebugPanel: document.getElementById('btDebugPanel'),
             btLogOutput: document.getElementById('btLogOutput'),
             btScanAllBtn: document.getElementById('btScanAllBtn'),
+            btCopyLogBtn: document.getElementById('btCopyLogBtn'),
             btClearLogBtn: document.getElementById('btClearLogBtn'),
 
             // Tabs
             tabDashboard: document.getElementById('tabDashboard'),
             tabPlan: document.getElementById('tabPlan'),
+            tabSaved: document.getElementById('tabSaved'),
             navDashboardBtn: document.getElementById('navDashboardBtn'),
             navPlanBtn: document.getElementById('navPlanBtn'),
-
-            // Dashboard
+            navSavedBtn: document.getElementById('navSavedBtn'),
             phaseCard: document.getElementById('phaseCard'),
             phaseBadge: document.getElementById('phaseBadge'),
             phaseCounter: document.getElementById('phaseCounter'),
@@ -619,8 +684,17 @@
             stopResetBtn: document.getElementById('stopResetBtn'),
 
             // Plan
+            savedWorkoutsList: document.getElementById('savedWorkoutsList'),
+            savedCountBadge: document.getElementById('savedCountBadge'),
+            workoutNameInput: document.getElementById('workoutNameInput'),
+            saveWorkoutAsBtn: document.getElementById('saveWorkoutAsBtn'),
             modeProgramBtn: document.getElementById('modeProgramBtn'),
+            modeCustomBtn: document.getElementById('modeCustomBtn'),
             modeManualBtn: document.getElementById('modeManualBtn'),
+            customBlocksContainer: document.getElementById('customBlocksContainer'),
+            customBlocksList: document.getElementById('customBlocksList'),
+            addBlockBtn: document.getElementById('addBlockBtn'),
+            planPreviewChart: document.getElementById('planPreviewChart'),
             manualSettingsCard: document.getElementById('manualSettingsCard'),
             programSettingsContainer: document.getElementById('programSettingsContainer'),
             planTotalTime: document.getElementById('planTotalTime'),
@@ -1031,17 +1105,192 @@
 
         function setModeUI(mode) {
             state.plan.mode = mode;
-            if (mode === 'program') {
-                el.modeProgramBtn.className = 'py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-lime-400 transition';
-                el.modeManualBtn.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition';
-                el.programSettingsContainer.classList.remove('hidden');
-                el.manualSettingsCard.classList.add('hidden');
-            } else {
-                el.modeManualBtn.className = 'py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-lime-400 transition';
-                el.modeProgramBtn.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition';
-                el.programSettingsContainer.classList.add('hidden');
-                el.manualSettingsCard.classList.remove('hidden');
+            const activeCls = 'py-2 rounded-xl text-xs font-bold bg-slate-800 text-lime-400 transition';
+            const inactiveCls = 'py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+            el.modeProgramBtn.className = mode === 'program' ? activeCls : inactiveCls;
+            el.modeCustomBtn.className = mode === 'custom' ? activeCls : inactiveCls;
+            el.modeManualBtn.className = mode === 'manual' ? activeCls : inactiveCls;
+
+            el.programSettingsContainer.classList.toggle('hidden', mode !== 'program');
+            el.customBlocksContainer.classList.toggle('hidden', mode !== 'custom');
+            el.manualSettingsCard.classList.toggle('hidden', mode !== 'manual');
+        }
+
+        const BLOCK_COLORS = {
+            emerald: { bar: 'bg-emerald-400', badge: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30', label: 'Rozgrzewka' },
+            orange: { bar: 'bg-orange-500', badge: 'bg-orange-500/20 text-orange-400 border border-orange-500/30', label: 'Szybko' },
+            amber: { bar: 'bg-amber-400', badge: 'bg-amber-500/20 text-amber-300 border border-amber-500/30', label: 'Średnio / Under' },
+            slate: { bar: 'bg-slate-400', badge: 'bg-slate-500/20 text-slate-300 border border-slate-500/30', label: 'Przerwa' },
+            blue: { bar: 'bg-blue-400', badge: 'bg-blue-500/20 text-blue-400 border border-blue-500/30', label: 'Ostudzenie' }
+        };
+
+        function renderCustomBlocks() {
+            if (!el.customBlocksList) return;
+            el.customBlocksList.innerHTML = '';
+            const blocks = state.plan.customBlocks || [];
+            blocks.forEach((b, idx) => {
+                const row = document.createElement('div');
+                row.className = 'bg-slate-950/70 border border-slate-800 rounded-2xl p-3 space-y-2';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-mono text-slate-500 w-5">#${idx + 1}</span>
+                        <input type="text" data-idx="${idx}" data-field="name" value="${b.name}" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:border-lime-400 focus:outline-none">
+                        <select data-idx="${idx}" data-field="color" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-[10px] text-slate-200 focus:outline-none">
+                            ${Object.keys(BLOCK_COLORS).map(k => `<option value="${k}" ${b.color === k ? 'selected' : ''}>${BLOCK_COLORS[k].label}</option>`).join('')}
+                        </select>
+                        <button type="button" data-action="up" data-idx="${idx}" class="p-1 text-slate-400 hover:text-white text-xs" title="W górę">↑</button>
+                        <button type="button" data-action="down" data-idx="${idx}" class="p-1 text-slate-400 hover:text-white text-xs" title="W dół">↓</button>
+                        <button type="button" data-action="dup" data-idx="${idx}" class="p-1 text-blue-400 hover:text-blue-300 text-xs" title="Duplikuj">⧉</button>
+                        <button type="button" data-action="del" data-idx="${idx}" class="p-1 text-red-400 hover:text-red-300 text-xs" title="Usuń">&times;</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-500 mb-0.5">Min</label>
+                            <input type="number" min="0" max="60" data-idx="${idx}" data-field="min" value="${b.min}" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500 mb-0.5">Sek</label>
+                            <input type="number" min="0" max="59" data-idx="${idx}" data-field="sec" value="${b.sec}" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500 mb-0.5">km/h</label>
+                            <input type="number" min="0.8" max="22" step="0.1" data-idx="${idx}" data-field="speed" value="${b.speed}" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-xs text-lime-400 font-bold">
+                        </div>
+                    </div>
+                `;
+                el.customBlocksList.appendChild(row);
+            });
+
+            el.customBlocksList.querySelectorAll('input, select').forEach(inp => {
+                inp.addEventListener('change', (e) => {
+                    const i = parseInt(e.target.dataset.idx);
+                    const f = e.target.dataset.field;
+                    if (f === 'name' || f === 'color') state.plan.customBlocks[i][f] = e.target.value;
+                    else if (f === 'speed') state.plan.customBlocks[i][f] = Math.max(0.8, parseFloat(e.target.value) || 4.0);
+                    else state.plan.customBlocks[i][f] = Math.max(0, parseInt(e.target.value) || 0);
+                    savePlan();
+                });
+            });
+
+            el.customBlocksList.querySelectorAll('button[data-action]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const i = parseInt(e.currentTarget.dataset.idx);
+                    const act = e.currentTarget.dataset.action;
+                    const arr = state.plan.customBlocks;
+                    if (act === 'del') arr.splice(i, 1);
+                    else if (act === 'dup') arr.splice(i + 1, 0, { ...arr[i] });
+                    else if (act === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+                    else if (act === 'down' && i < arr.length - 1) [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+                    renderCustomBlocks();
+                    savePlan();
+                });
+            });
+        }
+
+        function loadSavedWorkouts() {
+            try {
+                const raw = localStorage.getItem(SAVED_WORKOUTS_KEY);
+                if (raw) {
+                    state.savedWorkouts = JSON.parse(raw);
+                } else {
+                    // Domyślne szablony na start (m.in. Over-Under ze screena)
+                    state.savedWorkouts = [
+                        {
+                            id: 'preset_over_under',
+                            name: 'Over-Under (2 serie)',
+                            plan: {
+                                ...JSON.parse(JSON.stringify(state.plan)),
+                                mode: 'custom',
+                                customBlocks: [
+                                    { name: 'Rozgrzewka', min: 4, sec: 0, speed: 4.5, color: 'emerald' },
+                                    { name: 'Over (105%)', min: 2, sec: 0, speed: 9.0, color: 'orange' },
+                                    { name: 'Under (95%)', min: 1, sec: 0, speed: 7.5, color: 'amber' },
+                                    { name: 'Over (105%)', min: 2, sec: 0, speed: 9.0, color: 'orange' },
+                                    { name: 'Under (95%)', min: 1, sec: 0, speed: 7.5, color: 'amber' },
+                                    { name: 'Przerwa', min: 5, sec: 0, speed: 4.5, color: 'slate' },
+                                    { name: 'Over (105%)', min: 2, sec: 0, speed: 9.0, color: 'orange' },
+                                    { name: 'Under (95%)', min: 1, sec: 0, speed: 7.5, color: 'amber' },
+                                    { name: 'Over (105%)', min: 2, sec: 0, speed: 9.0, color: 'orange' },
+                                    { name: 'Under (95%)', min: 1, sec: 0, speed: 7.5, color: 'amber' },
+                                    { name: 'Ostudzenie', min: 4, sec: 0, speed: 3.5, color: 'blue' }
+                                ]
+                            }
+                        },
+                        {
+                            id: 'preset_pyramid',
+                            name: 'Piramida (góra / dół)',
+                            plan: {
+                                ...JSON.parse(JSON.stringify(state.plan)),
+                                mode: 'custom',
+                                customBlocks: [
+                                    { name: 'Rozgrzewka', min: 3, sec: 0, speed: 4.0, color: 'emerald' },
+                                    { name: 'Poziom 1', min: 2, sec: 0, speed: 6.0, color: 'amber' },
+                                    { name: 'Poziom 2', min: 2, sec: 0, speed: 7.5, color: 'orange' },
+                                    { name: 'Szczyt', min: 2, sec: 0, speed: 9.5, color: 'orange' },
+                                    { name: 'Zejście 2', min: 2, sec: 0, speed: 7.5, color: 'orange' },
+                                    { name: 'Zejście 1', min: 2, sec: 0, speed: 6.0, color: 'amber' },
+                                    { name: 'Ostudzenie', min: 3, sec: 0, speed: 3.5, color: 'blue' }
+                                ]
+                            }
+                        }
+                    ];
+                }
+            } catch (e) {
+                state.savedWorkouts = [];
             }
+            renderSavedWorkouts();
+        }
+
+        function persistSavedWorkouts() {
+            try {
+                localStorage.setItem(SAVED_WORKOUTS_KEY, JSON.stringify(state.savedWorkouts));
+            } catch (e) {}
+            renderSavedWorkouts();
+        }
+
+        function renderSavedWorkouts() {
+            if (!el.savedWorkoutsList) return;
+            el.savedCountBadge.textContent = state.savedWorkouts.length;
+            if (state.savedWorkouts.length === 0) {
+                el.savedWorkoutsList.innerHTML = '<div class="text-xs text-slate-500 text-center py-2">Brak zapisanych treningów.</div>';
+                return;
+            }
+            el.savedWorkoutsList.innerHTML = '';
+            state.savedWorkouts.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2';
+                const modeLabel = item.plan.mode === 'custom' ? 'Bloki' : (item.plan.mode === 'manual' ? 'Ręczny' : 'Interwały');
+                div.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate">${item.name}</div>
+                        <div class="text-[10px] text-slate-400">${modeLabel}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-load="${item.id}" class="px-2.5 py-1 rounded-lg bg-lime-400/20 hover:bg-lime-400/30 text-lime-400 font-bold text-[10px] transition">Wczytaj</button>
+                        <button type="button" data-del="${item.id}" class="px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold text-[10px] transition">&times;</button>
+                    </div>
+                `;
+                el.savedWorkoutsList.appendChild(div);
+            });
+
+            el.savedWorkoutsList.querySelectorAll('button[data-load]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const found = state.savedWorkouts.find(w => w.id === btn.dataset.load);
+                    if (!found) return;
+                    state.plan = JSON.parse(JSON.stringify(found.plan));
+                    syncPlanToInputs();
+                    renderCustomBlocks();
+                    savePlan();
+                    showToast(`Wczytano trening: ${found.name}`, 'success');
+                });
+            });
+            el.savedWorkoutsList.querySelectorAll('button[data-del]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.savedWorkouts = state.savedWorkouts.filter(w => w.id !== btn.dataset.del);
+                    persistSavedWorkouts();
+                    showToast('Usunięto trening z listy.', 'info');
+                });
+            });
         }
 
         function buildPhases() {
@@ -1057,6 +1306,21 @@
                     color: 'bg-lime-400',
                     badgeClass: 'bg-lime-400/20 text-lime-400 border border-lime-400/30',
                     counter: ''
+                });
+            } else if (p.mode === 'custom') {
+                (p.customBlocks || []).forEach((b, idx) => {
+                    const dur = (parseInt(b.min) || 0) * 60 + (parseInt(b.sec) || 0);
+                    if (dur <= 0) return;
+                    const theme = BLOCK_COLORS[b.color] || BLOCK_COLORS.orange;
+                    phases.push({
+                        type: 'custom',
+                        name: b.name || `Blok ${idx + 1}`,
+                        duration: dur,
+                        speed: Math.min(parseFloat(b.speed) || 4.0, state.maxSpeed),
+                        color: theme.bar,
+                        badgeClass: theme.badge,
+                        counter: `${idx + 1}/${p.customBlocks.length}`
+                    });
                 });
             } else {
                 if (p.warmupEnabled) {
@@ -1125,6 +1389,23 @@
             el.planTotalTime.textContent = formatTime(totalSec);
             el.planTotalDist.textContent = `${totalDist.toFixed(2)} km`;
 
+            if (el.planPreviewChart) {
+                el.planPreviewChart.innerHTML = '';
+                const maxSpd = Math.max(1, ...phases.map(ph => ph.speed));
+                if (totalSec > 0) {
+                    phases.forEach(ph => {
+                        const bar = document.createElement('div');
+                        const w = (ph.duration / totalSec) * 100;
+                        const h = Math.max(18, Math.round((ph.speed / maxSpd) * 100));
+                        bar.className = `${ph.color} rounded-t-sm opacity-90`;
+                        bar.style.width = `${w}%`;
+                        bar.style.height = `${h}%`;
+                        bar.title = `${ph.name}: ${ph.speed.toFixed(1)} km/h (${formatTime(ph.duration)})`;
+                        el.planPreviewChart.appendChild(bar);
+                    });
+                }
+            }
+
             if (!state.isRunning) {
                 el.remainingTimeDisplay.textContent = formatTime(totalSec);
             }
@@ -1145,6 +1426,45 @@
                 el.timelineSegments.appendChild(seg);
             });
         }
+
+        // Plan Mode Switch
+        el.modeProgramBtn.addEventListener('click', () => {
+            setModeUI('program');
+            savePlan();
+        });
+        el.modeCustomBtn.addEventListener('click', () => {
+            setModeUI('custom');
+            renderCustomBlocks();
+            savePlan();
+        });
+        el.modeManualBtn.addEventListener('click', () => {
+            setModeUI('manual');
+            savePlan();
+        });
+
+        el.addBlockBtn.addEventListener('click', () => {
+            if (!state.plan.customBlocks) state.plan.customBlocks = [];
+            state.plan.customBlocks.push({ name: 'Nowy blok', min: 1, sec: 0, speed: 6.0, color: 'orange' });
+            renderCustomBlocks();
+            savePlan();
+        });
+
+        el.saveWorkoutAsBtn.addEventListener('click', () => {
+            const name = (el.workoutNameInput.value || '').trim();
+            if (!name) {
+                showToast('Wpisz nazwę treningu przed zapisaniem.', 'warning');
+                return;
+            }
+            readInputsToPlan();
+            state.savedWorkouts.unshift({
+                id: 'w_' + Date.now(),
+                name,
+                plan: JSON.parse(JSON.stringify(state.plan))
+            });
+            el.workoutNameInput.value = '';
+            persistSavedWorkouts();
+            showToast(`Zapisano trening: ${name}`, 'success');
+        });
 
         /* =====================================================================
            6. SPEED CONTROL & WORKOUT ENGINE
@@ -1223,7 +1543,13 @@
 
                 if (state.isConnected) {
                     sendStartResume();
-                    sendTargetSpeed(firstPhase.speed);
+                    // Wysyłamy cel po rozruchu; auto-korekta w startLoop() dopilnuje,
+                    // żeby bieżnia na pewno wyszła z domyślnego 1.0 km/h.
+                    setTimeout(() => {
+                        if (state.isRunning && !state.isPaused) {
+                            sendTargetSpeed(state.targetSpeed);
+                        }
+                    }, 1500);
                 }
 
                 playBeep(1046, 0.25);
@@ -1232,7 +1558,11 @@
                 state.isPaused = false;
                 if (state.isConnected) {
                     sendStartResume();
-                    sendTargetSpeed(state.targetSpeed);
+                    setTimeout(() => {
+                        if (state.isRunning && !state.isPaused) {
+                            sendTargetSpeed(state.targetSpeed);
+                        }
+                    }, 1500);
                 }
                 playBeep(880, 0.15);
             } else {
@@ -1306,6 +1636,13 @@
                         state.currentSpeed += diff > 0 ? 0.3 : -0.3;
                     }
                     state.currentSpeed = Math.round(state.currentSpeed * 10) / 10;
+                } else if (state.isConnected && state.elapsedSeconds >= 4 && state.elapsedSeconds <= 15) {
+                    // Auto-korekta startowa: jeśli bieżnia nadal raportuje 1.0 km/h (lub mocno odbiega od celu),
+                    // wysyłamy komendę SetSpeed ponownie co 2 sekundy (aż do osiągnięcia celu).
+                    if (state.elapsedSeconds % 2 === 0 && Math.abs(state.currentSpeed - state.targetSpeed) >= 0.4) {
+                        btLog(`Auto-korekta: bieżnia ma ${state.currentSpeed.toFixed(1)} km/h, cel to ${state.targetSpeed.toFixed(1)} km/h`);
+                        sendTargetSpeed(state.targetSpeed);
+                    }
                 }
 
                 state.totalDistanceKm += state.currentSpeed / 3600;
@@ -1345,6 +1682,23 @@
            ===================================================================== */
         el.btConnectBtn.addEventListener('click', connectBluetooth);
         el.btScanAllBtn.addEventListener('click', scanAllServices);
+        el.btCopyLogBtn.addEventListener('click', () => {
+            const text = el.btLogOutput.textContent || '';
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Log skopiowany do schowka!', 'success');
+            } catch (e) {
+                showToast('Nie udało się skopiować logu.', 'error');
+            }
+            document.body.removeChild(ta);
+        });
         el.btClearLogBtn.addEventListener('click', () => {
             el.btLogOutput.textContent = '';
         });
@@ -1371,21 +1725,21 @@
         el.closeHelpBtn.addEventListener('click', () => el.helpModal.classList.add('hidden'));
 
         function switchTab(tab) {
-            if (tab === 'dashboard') {
-                el.tabDashboard.classList.remove('hidden');
-                el.tabPlan.classList.add('hidden');
-                el.navDashboardBtn.className = 'flex flex-col items-center justify-center py-2 rounded-xl text-lime-400 bg-slate-900 transition';
-                el.navPlanBtn.className = 'flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition';
-            } else {
-                el.tabDashboard.classList.add('hidden');
-                el.tabPlan.classList.remove('hidden');
-                el.navPlanBtn.className = 'flex flex-col items-center justify-center py-2 rounded-xl text-lime-400 bg-slate-900 transition';
-                el.navDashboardBtn.className = 'flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition';
-            }
+            const activeCls = 'flex flex-col items-center justify-center py-2 rounded-xl text-lime-400 bg-slate-900 transition';
+            const inactiveCls = 'flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition';
+
+            el.tabDashboard.classList.toggle('hidden', tab !== 'dashboard');
+            el.tabPlan.classList.toggle('hidden', tab !== 'plan');
+            el.tabSaved.classList.toggle('hidden', tab !== 'saved');
+
+            el.navDashboardBtn.className = tab === 'dashboard' ? activeCls : inactiveCls;
+            el.navPlanBtn.className = tab === 'plan' ? activeCls : inactiveCls;
+            el.navSavedBtn.className = tab === 'saved' ? activeCls : inactiveCls;
         }
 
         el.navDashboardBtn.addEventListener('click', () => switchTab('dashboard'));
         el.navPlanBtn.addEventListener('click', () => switchTab('plan'));
+        el.navSavedBtn.addEventListener('click', () => switchTab('saved'));
 
         el.step01Btn.addEventListener('click', () => {
             state.speedStep = 0.1;
@@ -1448,6 +1802,8 @@
            8. INITIALIZATION
            ===================================================================== */
         loadPlan();
+        loadSavedWorkouts();
+        renderCustomBlocks();
         updateDashboardUI();
     </script>
 </body>
